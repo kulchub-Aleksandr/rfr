@@ -1,5 +1,6 @@
-package io.student.rangiffler.extension;
+package io.student.rangiffler.jupiter.extension;
 
+import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.model.TestUser;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;

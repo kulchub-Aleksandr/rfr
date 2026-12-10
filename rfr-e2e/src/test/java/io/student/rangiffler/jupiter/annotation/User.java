@@ -1,4 +1,4 @@
-package io.student.rangiffler.extension;
+package io.student.rangiffler.jupiter.annotation;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;

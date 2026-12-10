@@ -1,4 +1,4 @@
-package io.student.rangiffler.extension;
+package io.student.rangiffler.jupiter.extension;
 
 import io.student.rangiffler.config.TestConfig;
 import io.student.rangiffler.model.TestUser;
