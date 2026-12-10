@@ -1,23 +1,30 @@
 package io.student.rangiffler.jupiter.extension;
 
+import io.student.rangiffler.data.UserFixture;
 import io.student.rangiffler.jupiter.annotation.User;
 import io.student.rangiffler.model.TestUser;
-import org.junit.jupiter.api.extension.AfterEachCallback;
+import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.ParameterContext;
 import org.junit.jupiter.api.extension.ParameterResolutionException;
 import org.junit.jupiter.api.extension.ParameterResolver;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.lang.reflect.Parameter;
 
-public class UserExtension implements ParameterResolver, AfterEachCallback {
+public class UserExtension implements BeforeEachCallback, ParameterResolver {
 
   private static final ExtensionContext.Namespace NAMESPACE =
       ExtensionContext.Namespace.create(UserExtension.class);
-  private static final String USERS_KEY = "users";
 
-  private final UserDbClient userDbClient = new UserDbClient();
+  @Override
+  public void beforeEach(ExtensionContext context) {
+    final Parameter[] parameters = context.getRequiredTestMethod().getParameters();
+    for (int index = 0; index < parameters.length; index++) {
+      if (parameters[index].isAnnotationPresent(User.class)) {
+        context.getStore(NAMESPACE).put(key(index), UserFixture.create());
+      }
+    }
+  }
 
   @Override
   public boolean supportsParameter(ParameterContext parameterContext,
@@ -29,29 +36,16 @@ public class UserExtension implements ParameterResolver, AfterEachCallback {
   @Override
   public Object resolveParameter(ParameterContext parameterContext,
                                  ExtensionContext extensionContext) throws ParameterResolutionException {
-    final TestUser user = TestUser.random();
-    users(extensionContext).add(user);
-    userDbClient.create(user);
-    return user;
+    final UserFixture fixture = extensionContext.getStore(NAMESPACE)
+        .get(key(parameterContext.getIndex()), UserFixture.class);
+    if (fixture == null) {
+      throw new ParameterResolutionException(
+          "User fixture was not created for parameter " + parameterContext.getIndex());
+    }
+    return fixture.user();
   }
 
-  @Override
-  public void afterEach(ExtensionContext context) {
-    final List<TestUser> users = users(context);
-    for (int index = users.size() - 1; index >= 0; index--) {
-      userDbClient.delete(users.get(index));
-    }
-    users.clear();
-  }
-
-  @SuppressWarnings("unchecked")
-  private List<TestUser> users(ExtensionContext context) {
-    final ExtensionContext.Store store = context.getStore(NAMESPACE);
-    List<TestUser> users = store.get(USERS_KEY, List.class);
-    if (users == null) {
-      users = new ArrayList<>();
-      store.put(USERS_KEY, users);
-    }
-    return users;
+  private static String key(int parameterIndex) {
+    return "user-" + parameterIndex;
   }
 }
