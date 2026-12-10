@@ -45,3 +45,11 @@ test {
     useJUnitPlatform()
     jvmArgumentProviders.add({ ["-javaagent:${configurations.agent.singleFile}"] } as CommandLineArgumentProvider)
 }
+
+tasks.register('playwrightInstall', JavaExec) {
+    group = 'verification'
+    description = 'Downloads the Chromium browser used by Playwright tests'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.microsoft.playwright.CLI'
+    args 'install', 'chromium'
+}
