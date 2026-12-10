@@ -6,6 +6,14 @@ public final class TestConfig {
       "rfr.front.url", "RFR_FRONT_URL", "http://localhost:3001");
   public static final String AUTH_URL = value(
       "rfr.auth.url", "RFR_AUTH_URL", "http://localhost:9001");
+  public static final String AUTH_DB_URL = value(
+      "rfr.auth.db.url", "RFR_AUTH_DB_URL", "jdbc:mysql://localhost:3306/rangiffler-auth?serverTimezone=UTC");
+  public static final String API_DB_URL = value(
+      "rfr.api.db.url", "RFR_API_DB_URL", "jdbc:mysql://localhost:3306/rangiffler-api?serverTimezone=UTC");
+  public static final String DB_USERNAME = value(
+      "rfr.db.username", "RFR_DB_USERNAME", "root");
+  public static final String DB_PASSWORD = value(
+      "rfr.db.password", "RFR_DB_PASSWORD", "secret");
 
   private TestConfig() {
   }

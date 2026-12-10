@@ -4,42 +4,24 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.junit.UsePlaywright;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
+import io.student.rangiffler.extension.User;
+import io.student.rangiffler.extension.UserExtension;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.ui.page.LandingPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 @Feature("Authentication")
 @Story("Registration and login")
 @UsePlaywright
+@ExtendWith(UserExtension.class)
 class RegistrationLoginTest {
 
   @Test
-  @DisplayName("New user can register an account")
-  void registerNewUserTest(Page page) {
-    final TestUser user = TestUser.random();
-
+  @DisplayName("User created by UserExtension can sign in and open own profile")
+  void registerAndLoginTest(Page page, @User TestUser user) {
     new LandingPage(page).open()
-        .openRegister()
-        .checkThatPageOpened()
-        .register(user.username(), user.password(), user.password())
-        .checkThatRegistrationSucceeded()
-        .openSignIn()
-        .checkThatPageOpened();
-  }
-
-  @Test
-  @DisplayName("New user can register and sign in with the created account")
-  void registerAndLoginTest(Page page) {
-    final TestUser user = TestUser.random();
-
-    final LandingPage landingPage = new LandingPage(page).open();
-    landingPage.openRegister()
-        .checkThatPageOpened()
-        .register(user.username(), user.password(), user.password())
-        .checkThatRegistrationSucceeded()
-        .openSignIn()
-        .checkThatPageOpened()
         .openLogin()
         .checkThatPageOpened()
         .login(user.username(), user.password())
