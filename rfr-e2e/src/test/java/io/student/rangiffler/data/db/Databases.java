@@ -1,35 +1,36 @@
 package io.student.rangiffler.data.db;
 
+import com.zaxxer.hikari.HikariDataSource;
 import io.student.rangiffler.config.TestConfig;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
-import org.springframework.transaction.PlatformTransactionManager;
 
 import javax.sql.DataSource;
+import java.util.Locale;
 
 public enum Databases {
 
-  AUTH(TestConfig.AUTH_DB_URL),
-  API(TestConfig.API_DB_URL);
+  AUTH(TestConfig.authJdbcUrl()),
+  API(TestConfig.apiJdbcUrl());
 
   private final DataSource dataSource;
+  private final DataSourceTransactionManager transactionManager;
 
-  Databases(String url) {
-    this.dataSource = dataSource(url);
+  Databases(String jdbcUrl) {
+    final HikariDataSource pool = new HikariDataSource();
+    pool.setJdbcUrl(jdbcUrl);
+    pool.setUsername(TestConfig.dbUsername());
+    pool.setPassword(TestConfig.dbPassword());
+    pool.setMaximumPoolSize(4);
+    pool.setPoolName("rfr-e2e-" + name().toLowerCase(Locale.ROOT));
+    this.dataSource = pool;
+    this.transactionManager = new DataSourceTransactionManager(pool);
   }
 
   public DataSource dataSource() {
     return dataSource;
   }
 
-  public PlatformTransactionManager transactionManager() {
-    return new DataSourceTransactionManager(dataSource);
-  }
-
-  private static DataSource dataSource(String url) {
-    final DriverManagerDataSource dataSource =
-        new DriverManagerDataSource(url, TestConfig.DB_USERNAME, TestConfig.DB_PASSWORD);
-    dataSource.setDriverClassName("com.mysql.cj.jdbc.Driver");
-    return dataSource;
+  public DataSourceTransactionManager transactionManager() {
+    return transactionManager;
   }
 }

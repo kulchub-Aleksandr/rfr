@@ -10,7 +10,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public final class ProfilePage {
 
-  public static final String URL = TestConfig.FRONT_URL + "/profile";
+  public static final String URL = TestConfig.frontUrl() + "/profile";
 
   private final Page page;
   private final Locator profileHeading;

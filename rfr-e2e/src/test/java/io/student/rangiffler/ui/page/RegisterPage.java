@@ -10,7 +10,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public final class RegisterPage {
 
-  public static final String URL = TestConfig.AUTH_URL + "/register";
+  public static final String URL = TestConfig.authUrl() + "/register";
 
   private final Page page;
   private final Locator usernameInput;

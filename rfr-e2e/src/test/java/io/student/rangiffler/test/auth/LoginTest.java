@@ -1,4 +1,4 @@
-package io.student.rangiffler.test;
+package io.student.rangiffler.test.auth;
 
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.junit.UsePlaywright;
@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 @Feature("Authentication")
 @Story("Login")
 @UsePlaywright
-class LoginTest {
+final class LoginTest {
 
   @Test
   @DisplayName("Existing user can sign in and open own profile")

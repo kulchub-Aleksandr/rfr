@@ -8,6 +8,9 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 - Java 25 (Gradle toolchain), Gradle 9.7.1 (use `./gradlew`), Spring Boot 4.1.
 - Ports: `rfr-auth` 9001, `rfr-api` 8081, frontend 3001; MySQL 8.4 on 3306 (root/secret).
 
+## Code style
+- No comments and no Javadoc in code (Java, TypeScript, SQL, configs). Prefer clear names, small methods, and explicit types; delete stale comments when editing a file. Annotations (`@Step`, `@Test`, ...) are not comments.
+
 ## Commands
 - DB: `bash localenv.sh` — **destructive**: stops and removes ALL Docker containers, then starts MySQL.
 - Auth: `cd rfr-auth && ../gradlew bootRun`

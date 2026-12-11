@@ -32,6 +32,7 @@ dependencies {
     testImplementation "com.microsoft.playwright:playwright:$playwrightVersion"
     testImplementation "org.springframework:spring-jdbc"
     testImplementation "org.springframework.security:spring-security-crypto"
+    testImplementation "com.zaxxer:HikariCP"
 
     testImplementation "org.junit.jupiter:junit-jupiter"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher"
@@ -49,6 +50,7 @@ allure {
 
 test {
     useJUnitPlatform()
+    systemProperties System.properties.findAll { it.key.toString().startsWith('rfr.') }
     jvmArgumentProviders.add({ ["-javaagent:${configurations.agent.singleFile}"] } as CommandLineArgumentProvider)
 }
 

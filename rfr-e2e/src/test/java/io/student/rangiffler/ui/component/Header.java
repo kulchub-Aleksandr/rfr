@@ -8,19 +8,24 @@ import io.student.rangiffler.ui.page.ProfilePage;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
-public final class HeaderComponent {
+public final class Header {
 
   private final Page page;
+  private final Locator logo;
   private final Locator profileLink;
 
-  public HeaderComponent(Page page) {
+  public Header(Page page) {
     this.page = page;
-    this.profileLink = page.locator(".MuiDrawer-paper")
-        .getByRole(AriaRole.LINK, new Locator.GetByRoleOptions().setName("Profile"));
+    Locator banner = page.getByRole(AriaRole.BANNER);
+    this.logo = banner.getByRole(AriaRole.HEADING,
+        new Locator.GetByRoleOptions().setName("Rangiffler").setExact(true));
+    this.profileLink = banner.getByRole(AriaRole.LINK,
+        new Locator.GetByRoleOptions().setName("Profile").setExact(true));
   }
 
   @Step("Проверить, что шапка отображается")
-  public HeaderComponent checkThatHeaderVisible() {
+  public Header checkThatHeaderVisible() {
+    assertThat(logo).isVisible();
     assertThat(profileLink).isVisible();
     return this;
   }

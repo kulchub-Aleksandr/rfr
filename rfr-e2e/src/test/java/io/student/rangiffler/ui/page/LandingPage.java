@@ -10,7 +10,7 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public final class LandingPage {
 
-  public static final String URL = TestConfig.FRONT_URL;
+  public static final String URL = TestConfig.frontUrl();
 
   private final Page page;
   private final Locator loginButton;

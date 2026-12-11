@@ -49,8 +49,24 @@ public final class UserFixture implements AutoCloseable {
 
   @Override
   public void close() {
-    deleteAuthUser(user);
-    deleteApiUser(user);
+    RuntimeException failure = null;
+    try {
+      deleteAuthUser(user);
+    } catch (RuntimeException e) {
+      failure = e;
+    }
+    try {
+      deleteApiUser(user);
+    } catch (RuntimeException e) {
+      if (failure == null) {
+        failure = e;
+      } else {
+        failure.addSuppressed(e);
+      }
+    }
+    if (failure != null) {
+      throw failure;
+    }
   }
 
   private static void createAuthUser(TestUser user) {

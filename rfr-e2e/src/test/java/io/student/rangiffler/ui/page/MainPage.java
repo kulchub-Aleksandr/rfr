@@ -5,7 +5,7 @@ import com.microsoft.playwright.Page;
 import com.microsoft.playwright.options.AriaRole;
 import io.qameta.allure.Step;
 import io.student.rangiffler.config.TestConfig;
-import io.student.rangiffler.ui.component.HeaderComponent;
+import io.student.rangiffler.ui.component.Header;
 
 import java.util.regex.Pattern;
 
@@ -13,10 +13,10 @@ import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertTha
 
 public final class MainPage {
 
-  public static final String URL = TestConfig.FRONT_URL + "/my-travels";
+  public static final String URL = TestConfig.frontUrl() + "/my-travels";
 
   private final Page page;
-  private final HeaderComponent header;
+  private final Header header;
   private final Locator travelsHeading;
   private final Locator photosHeading;
   private final Locator onlyMyTravelsButton;
@@ -25,7 +25,7 @@ public final class MainPage {
 
   public MainPage(Page page) {
     this.page = page;
-    this.header = new HeaderComponent(page);
+    this.header = new Header(page);
     this.travelsHeading = page.getByRole(AriaRole.HEADING,
         new Page.GetByRoleOptions().setName("Travels map").setExact(true));
     this.photosHeading = page.getByRole(AriaRole.HEADING,

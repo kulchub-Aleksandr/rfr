@@ -1,32 +1,40 @@
 package io.student.rangiffler.config;
 
-public final class TestConfig {
+import java.util.Locale;
+import java.util.Optional;
 
-  public static final String FRONT_URL = value(
-      "rfr.front.url", "RFR_FRONT_URL", "http://localhost:3001");
-  public static final String AUTH_URL = value(
-      "rfr.auth.url", "RFR_AUTH_URL", "http://localhost:9001");
-  public static final String AUTH_DB_URL = value(
-      "rfr.auth.db.url", "RFR_AUTH_DB_URL", "jdbc:mysql://localhost:3306/rangiffler-auth?serverTimezone=UTC");
-  public static final String API_DB_URL = value(
-      "rfr.api.db.url", "RFR_API_DB_URL", "jdbc:mysql://localhost:3306/rangiffler-api?serverTimezone=UTC");
-  public static final String DB_USERNAME = value(
-      "rfr.db.username", "RFR_DB_USERNAME", "root");
-  public static final String DB_PASSWORD = value(
-      "rfr.db.password", "RFR_DB_PASSWORD", "secret");
+public final class TestConfig {
 
   private TestConfig() {
   }
 
-  private static String value(String systemProperty, String environmentVariable, String defaultValue) {
-    final String fromSystemProperty = System.getProperty(systemProperty);
-    if (fromSystemProperty != null && !fromSystemProperty.isBlank()) {
-      return fromSystemProperty;
-    }
-    final String fromEnvironment = System.getenv(environmentVariable);
-    if (fromEnvironment != null && !fromEnvironment.isBlank()) {
-      return fromEnvironment;
-    }
-    return defaultValue;
+  public static String frontUrl() {
+    return value("front.url", "http://localhost:3001");
+  }
+
+  public static String authUrl() {
+    return value("auth.url", "http://localhost:9001");
+  }
+
+  public static String authJdbcUrl() {
+    return value("auth.jdbc.url", "jdbc:mysql://localhost:3306/rangiffler-auth?serverTimezone=UTC");
+  }
+
+  public static String apiJdbcUrl() {
+    return value("api.jdbc.url", "jdbc:mysql://localhost:3306/rangiffler-api?serverTimezone=UTC");
+  }
+
+  public static String dbUsername() {
+    return value("db.username", "root");
+  }
+
+  public static String dbPassword() {
+    return value("db.password", "secret");
+  }
+
+  private static String value(String key, String fallback) {
+    return Optional.ofNullable(System.getProperty("rfr." + key))
+        .or(() -> Optional.ofNullable(System.getenv("RFR_" + key.toUpperCase(Locale.ROOT).replace('.', '_'))))
+        .orElse(fallback);
   }
 }
