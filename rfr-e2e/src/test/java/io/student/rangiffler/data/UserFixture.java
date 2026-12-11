@@ -32,7 +32,7 @@ public final class UserFixture implements AutoCloseable {
 
   private final TestUser user;
 
-  private UserFixture(TestUser user) {
+  public UserFixture(TestUser user) {
     this.user = user;
   }
 

@@ -44,13 +44,13 @@ public final class LoginPage {
   }
 
   @Step("Нажать кнопку входа")
-  public MyTravelsPage submitLogin() {
+  public MainPage submitLogin() {
     signInButton.click();
-    return new MyTravelsPage(page);
+    return new MainPage(page);
   }
 
   @Step("Войти под пользователем `{username}`")
-  public MyTravelsPage login(String username, String password) {
+  public MainPage login(String username, String password) {
     fillUsername(username).fillPassword(password);
     return submitLogin();
   }

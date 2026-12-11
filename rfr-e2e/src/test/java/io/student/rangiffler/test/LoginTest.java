@@ -5,22 +5,19 @@ import com.microsoft.playwright.junit.UsePlaywright;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Story;
 import io.student.rangiffler.jupiter.annotation.User;
-import io.student.rangiffler.jupiter.extension.UserExtension;
 import io.student.rangiffler.model.TestUser;
 import io.student.rangiffler.ui.page.LandingPage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 @Feature("Authentication")
-@Story("Registration and login")
+@Story("Login")
 @UsePlaywright
-@ExtendWith(UserExtension.class)
-class RegistrationLoginTest {
+class LoginTest {
 
   @Test
-  @DisplayName("User created by UserExtension can sign in and open own profile")
-  void registerAndLoginTest(Page page, @User TestUser user) {
+  @DisplayName("Existing user can sign in and open own profile")
+  void letsExistingUserSignIn(Page page, @User TestUser user) {
     new LandingPage(page).open()
         .openLogin()
         .checkThatPageOpened()
