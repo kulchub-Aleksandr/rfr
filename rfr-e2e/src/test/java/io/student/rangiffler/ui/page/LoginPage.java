@@ -13,6 +13,7 @@ public final class LoginPage {
   private final Locator usernameInput;
   private final Locator passwordInput;
   private final Locator signInButton;
+  private final Locator errorMessage;
 
   public LoginPage(Page page) {
     this.page = page;
@@ -20,6 +21,7 @@ public final class LoginPage {
     this.passwordInput = page.locator("[name=password]");
     this.signInButton = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName("Sign in"));
+    this.errorMessage = page.locator(".form__error");
   }
 
   @Step("Проверить, что открыта страница входа")
@@ -50,5 +52,19 @@ public final class LoginPage {
   public MainPage login(String username, String password) {
     fillUsername(username).fillPassword(password);
     return submitLogin();
+  }
+
+  @Step("Попытаться войти под пользователем `{username}`")
+  public LoginPage loginExpectingFailure(String username, String password) {
+    fillUsername(username).fillPassword(password);
+    signInButton.click();
+    return this;
+  }
+
+  @Step("Проверить, что вход отклонён с сообщением `{message}`")
+  public LoginPage checkThatLoginFailed(String message) {
+    assertThat(errorMessage).isVisible();
+    assertThat(errorMessage).hasText(message);
+    return this;
   }
 }
