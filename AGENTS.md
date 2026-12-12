@@ -44,5 +44,7 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 ## DB / auth split
 - Two auto-created schemas: `rangiffler-auth` and `rangiffler-api` (Flyway, `ddl-auto: none`). User UUIDs differ between the two; they are linked only by username (`sub` claim). The API profile is created lazily on first authorized `Query.user`.
 
-## Local-only
-- `.gitignore` ignores `AGENTS.md` and `docs/` — this file is intentionally local and not committed.
+## Git / PR
+- `origin` is the personal fork `kulchub-Aleksandr/rfr`; `upstream` is `qa-guru/rfr`. Push branches to `origin`; homework PRs target the fork, not upstream.
+- `AGENTS.md` (root and per-module) and `.agents/skills/**` are tracked. Only `docs/` and `.kilo/` stay local.
+- Full PR workflow: see `.agents/skills/rfr-pr-workflow/SKILL.md`.
