@@ -208,6 +208,74 @@ public final class HeaderComponent {
 }
 ```
 
+## Практические правила (выведены из ревью)
+
+### 1. MUI Select и option
+
+- MUI `Select` — это `combobox` с именем из `InputLabel`, а не `#id` и не `button`. Открывай его через `page.getByRole(AriaRole.COMBOBOX, setName("<Label>"))`.
+- Option ищи по флагу, а не по видимому тексту: доступное имя option дублирует страну («France France»), потому что складывается из `alt` картинки и текста.
+- Список option держи в `private final Locator` (`page.getByRole(AriaRole.OPTION)`), а конкретный option получай `filter(...)` этого поля по `IMG` с точным `alt`:
+
+```java
+private Locator locationOption(String country) {
+  return locationOptions.filter(new Locator.FilterOptions()
+      .setHas(page.getByRole(AriaRole.IMG,
+          new Page.GetByRoleOptions().setName(country).setExact(true))));
+}
+```
+
+`page.getByRole(...)` внутри такого private-хелпера допустим: он строит относительный `has`-фильтр, а не новый несвязанный локатор. `page.locator(...)` и строки-локаторы в методах по-прежнему запрещены.
+
+### 2. Ожидание результата действия
+
+- Результат действия подтверждай web-first проверкой пользовательского сообщения (например, «Your profile is successfully updated») в `checkThat...`, а не сетевым ответом: PO не работает с сетью и не ждёт GraphQL.
+- Если следующий шаг — `reload()`, без такого ожидания он обгонит мутацию и прочитает старые данные. Ассерт видимого сообщения сам ретраится и закрывает гонку.
+
+### 3. Strict mode и дублирующиеся `id`
+
+- Переиспользуемый компонент может рендерить один `id` несколько раз (например, `ImageUpload` с `id="image__input"` в форме и в постоянно смонтированном диалоге с `keepMounted`). Голый `#id` тогда падает по strict mode.
+- Не полагайся на `#id`: скоупь локатор по контейнеру/лендмарку, где элемент реально находится, либо бери по label/role, уникальному для инстанса.
+
+```java
+this.avatarInput = page.locator("main #image__input");
+this.avatarImage = page.locator("main img[src^='data:image/']");
+```
+
+### 4. CSS только там, где нет роли
+
+- Локатор по CSS допустим, если у элемента нет доступной роли/имени (например, серверный `.form__error` — это `<p>` без роли).
+- В остальных случаях предпочитай role/label; CSS не должен становиться заменой семантике.
+
+### 5. Без секретов в `@Step`
+
+- В текст `@Step` не подставляй пароль, токены и другие секреты.
+- Параметры шага — только безопасные значения: `{username}`, `{message}`, `{country}`.
+
+### 6. Локаль серверных сообщений
+
+- Текст серверных страниц (`rfr-auth`, Spring Security) зависит от локали клиента, а не от PO. Не подстраивайся под локаль ОС и не ослабляй ассерт.
+- Фиксируй locale браузера вне PO (в опциях Playwright), чтобы сообщение было стабильным: `Bad credentials`, а не локализованный вариант системы.
+
+### 7. Конфиг локали через `PlaywrightOptions`
+
+- Держи одну фабрику опций в `config/PlaywrightOptions` (`implements OptionsFactory`, класс `public final`). В ней задавай только общие для тестов настройки; сейчас — локаль:
+
+```java
+public final class PlaywrightOptions implements OptionsFactory {
+
+  @Override
+  public Options getOptions() {
+    return new Options()
+        .setContextOptions(new Browser.NewContextOptions().setLocale("en-US"));
+  }
+}
+```
+
+- Подключай её аннотацией на классе теста: `@UsePlaywright(PlaywrightOptions.class)`. Не смешивай с `DefaultOptions` в одном классе — иначе локаль сбросится.
+- Почему через контекст: `setLocale` выставляет `Accept-Language` во всех запросах контекста, а сервер (`DispatcherServlet` → `AcceptHeaderLocaleResolver`) по нему выбирает бандл `messages_*.properties`. Поэтому английский текст Spring Security (`Bad credentials`) стабилен на любой ОС.
+- Не фиксируй локаль в `rfr-auth` (`spring.web.locale` и т.п.): это меняет продукт для всех клиентов и маскирует локализацию. Локаль — часть эмуляции клиента в тесте, а не PO.
+- Нужна только тестам, проверяющим серверный текст; для клиентских текстов SPA не обязательна.
+
 ## Явные запреты внутри PO
 
 Внутри PO запрещено всё, кроме `Page`, `Locator`, Playwright-ассертов, `@Step` и собственных PO/компонентов. В частности, **нельзя**:
@@ -255,5 +323,11 @@ public final class HeaderComponent {
 - [ ] Проверки называются `checkThat...` и содержат только ассерты.
 - [ ] Агрегированный метод для бизнес-сценария добавлен.
 - [ ] Все методы-действия аннотированы `@Step` на русском; геттеры — по необходимости.
+- [ ] MUI `Select` открывается через `combobox`, опция выбирается `filter` по `IMG` с точным `alt`, не по тексту.
+- [ ] Результат действия подтверждён web-first проверкой видимого сообщения; `reload()` не выполняется до подтверждения.
+- [ ] Локаторы не опираются на дублирующиеся `id`; при strict mode — скоуп по контейнеру или label/role.
+- [ ] CSS применяется только к элементам без роли; где есть роль/имя — используется role/label.
+- [ ] В `@Step` нет паролей и секретов, только безопасные параметры.
+- [ ] Тексты серверных сообщений не зависят от локали ОС: локаль зафиксирована через `PlaywrightOptions` и `@UsePlaywright(PlaywrightOptions.class)`.
 - [ ] Нет сети, БД, файлов, sleep и прочей логики вне `Page`/`Locator`.
 - [ ] Код компилируется: `.\gradlew :rfr-e2e:compileTestJava` из корня репозитория.
