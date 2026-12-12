@@ -16,8 +16,14 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 - Auth: `cd rfr-auth && ../gradlew bootRun`
 - API: `cd rfr-api && ../gradlew bootRun` (requires `rfr-auth` running for JWKS)
 - Frontend: `cd rfr-gql-client && npm ci && npm run dev` (needs `.env`); Node `^20.19` / `>=22.12`. Checks: `npm run build` (`tsc && vite build`), `npm run lint` (eslint `--max-warnings 0`).
-- E2E (from root): `./gradlew :rfr-e2e:test` — only a placeholder `SimpleTest` exists today; no backend unit tests.
+- E2E (from root): `./gradlew :rfr-e2e:test` — Playwright UI tests (login, registration, profile); no backend unit tests. See "Running tests" for when it may be run.
 - GraphiQL is enabled at `http://localhost:8081/graphiql`, but requests still require `Authorization: Bearer <access_token>`.
+
+## Running tests
+- Do **not** run `./gradlew :rfr-e2e:test` or start the e2e stack (`localenv.sh`, MySQL, `rfr-auth`, `rfr-api`, frontend) without explicit user permission.
+- Explicit permission = the task asks to run/fix the tests or the user confirms. "Write/add a test" is not permission to run the suite.
+- Safe without asking: `./gradlew :rfr-e2e:compileTestJava`, `./gradlew build` (Gradle modules), and `npm run build` / `npm run lint` in `rfr-gql-client`.
+- Reasons: e2e needs live MySQL 3306 + `rfr-auth` 9001 + `rfr-api` 8081 + frontend 3001, mutates the `rangiffler-*` schemas through fixtures, depends on the auth signing key that rotates on restart, and `localenv.sh` stops/removes **all** Docker containers on the machine.
 
 ## Gotchas that will bite
 - `localenv.sh` kills every Docker container on the machine.
