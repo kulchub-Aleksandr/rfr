@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/java-compile-check.sh\"",
+            "timeout": 180,
+            "statusMessage": "Проверка компиляции Java"
+          }
+        ]
+      }
+    ]
+  }
+}
