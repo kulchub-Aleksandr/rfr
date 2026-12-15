@@ -28,9 +28,12 @@ public final class ProfilePage {
     this.page = page;
     this.profileHeading = page.getByRole(AriaRole.HEADING,
         new Page.GetByRoleOptions().setName("My profile"));
-    this.usernameInput = page.locator("#username");
-    this.firstNameInput = page.locator("#firstname");
-    this.surnameInput = page.locator("#surname");
+    this.usernameInput = page.getByLabel("Username",
+        new Page.GetByLabelOptions().setExact(true));
+    this.firstNameInput = page.getByLabel("First Name",
+        new Page.GetByLabelOptions().setExact(true));
+    this.surnameInput = page.getByLabel("Surname",
+        new Page.GetByLabelOptions().setExact(true));
     this.locationSelect = page.getByRole(AriaRole.COMBOBOX,
         new Page.GetByRoleOptions().setName("Location"));
     this.locationOptions = page.getByRole(AriaRole.OPTION);

@@ -17,8 +17,10 @@ public final class LoginPage {
 
   public LoginPage(Page page) {
     this.page = page;
-    this.usernameInput = page.locator("[name=username]");
-    this.passwordInput = page.locator("[name=password]");
+    this.usernameInput = page.getByLabel("Username",
+        new Page.GetByLabelOptions().setExact(true));
+    this.passwordInput = page.getByLabel("Password",
+        new Page.GetByLabelOptions().setExact(true));
     this.signInButton = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName("Sign in"));
     this.errorMessage = page.locator(".form__error");

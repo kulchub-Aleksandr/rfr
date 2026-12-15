@@ -22,9 +22,12 @@ public final class RegisterPage {
 
   public RegisterPage(Page page) {
     this.page = page;
-    this.usernameInput = page.locator("#username");
-    this.passwordInput = page.locator("#password");
-    this.passwordSubmitInput = page.locator("#passwordSubmit");
+    this.usernameInput = page.getByLabel("Username",
+        new Page.GetByLabelOptions().setExact(true));
+    this.passwordInput = page.getByLabel("Password",
+        new Page.GetByLabelOptions().setExact(true));
+    this.passwordSubmitInput = page.getByLabel("Confirm password",
+        new Page.GetByLabelOptions().setExact(true));
     this.signUpButton = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName("Sign up"));
     this.signInLink = page.getByRole(AriaRole.LINK,
