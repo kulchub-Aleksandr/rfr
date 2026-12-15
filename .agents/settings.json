@@ -13,5 +13,6 @@
         ]
       }
     ]
-  }
+  },
+  "enabledMcpjsonServers": ["playwright", "amplicode", "chrome-devtools"]
 }
