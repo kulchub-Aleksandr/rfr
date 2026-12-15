@@ -35,6 +35,7 @@ Thumbs.db
 # Local agent notes
 docs/
 .kilo/
+.kilocode/
 amplicode.xml
 *.bundle
 
