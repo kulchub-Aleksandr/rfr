@@ -108,15 +108,17 @@ GraphiQL интерфейс доступен по адресу: http://localhost
 ./gradlew runAll
 ```
 
-Таск запускает `rfr-auth` и `rfr-api` параллельно. Если `rfr-api` завершился, не дождавшись готовности `rfr-auth` (порт 9001, JWKS), он перезапускается после открытия порта 9001.
+Таск запускает `rfr-auth` и `rfr-api` параллельно через `bootRun` (требуется `org.gradle.parallel=true` в `gradle.properties`).
 
 #### 4. Обнови зависимости и запускай фронт:
 
 ```bash
 cd rfr-gql-client
-npm i
+npm ci
 npm run dev
 ```
+
+`npm ci` ставит зависимости строго по `package-lock.json` (для чистого клона и воспроизводимости); при добавлении или обновлении зависимостей используйте `npm install <пакет>`.
 
 Фронт стартанет в твоем браузере на порту 3001: http://localhost:3001/
 

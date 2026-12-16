@@ -21,8 +21,9 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 ## Commands
 - DB: `docker compose up -d --wait mysql` (from root) — starts MySQL via `compose.yaml` and waits for the healthcheck.
 - Startup order: MySQL → `rfr-auth` → `rfr-api` → frontend. Exact commands are in each module's README/AGENTS.
-- Both backends (from root): `./gradlew runAll` — starts `rfr-auth` and `rfr-api` in parallel; waits for port 9001, and restarts `rfr-api` if it exited before `rfr-auth` became ready.
+- Both backends (from root): `./gradlew runAll` — runs `:rfr-auth:bootRun` and `:rfr-api:bootRun` in parallel (requires `org.gradle.parallel=true` in `gradle.properties`).
 - E2E (from root): `./gradlew e2e` — runs all `rfr-e2e` tests (`:rfr-e2e:test`, Playwright UI tests); no backend unit tests. See "Running tests" for when it may be run.
+- Frontend (from root): `cd rfr-gql-client && npm ci && npm run dev` (port 3001). `npm ci` installs strictly from `package-lock.json` for clean/reproducible setups; use `npm install <pkg>` when adding or updating dependencies.
 
 ## Running tests
 - Do **not** run `./gradlew e2e` / `./gradlew :rfr-e2e:test` or start the e2e stack (MySQL, `rfr-auth`, `rfr-api`, frontend) without explicit user permission.
