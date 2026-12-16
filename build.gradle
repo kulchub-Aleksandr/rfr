@@ -45,72 +45,9 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.register('runAll') {
     group = 'application'
-    description = 'Runs rfr-auth and rfr-api'
+    description = 'Runs rfr-auth and rfr-api together'
 
-    dependsOn ':rfr-auth:classes', ':rfr-api:classes'
-
-    doLast {
-        def java = javaToolchains.launcherFor {
-            languageVersion = JavaLanguageVersion.of(25)
-        }.get().executablePath.asFile.absolutePath
-        def auth = project(':rfr-auth')
-        def api = project(':rfr-api')
-        def taskLogger = logger
-
-        def start = { Project target, String mainClass ->
-            def process = new ProcessBuilder(
-                java, '-cp', target.sourceSets.main.runtimeClasspath.asPath, mainClass
-            ).directory(target.projectDir).redirectErrorStream(true).start()
-            Thread.start {
-                process.inputStream.eachLine { taskLogger.lifecycle(it) }
-            }
-            process
-        }
-
-        def waitForPort = { int port, Closure running ->
-            def deadline = System.currentTimeMillis() + 120_000
-            while (System.currentTimeMillis() < deadline) {
-                if (!running.call()) {
-                    return false
-                }
-                try {
-                    new java.net.Socket('localhost', port).close()
-                    return true
-                } catch (java.io.IOException ignored) {
-                    Thread.sleep(500)
-                }
-            }
-            throw new GradleException("Port ${port} did not open within 120s")
-        }
-
-        def authProcess = start(auth, 'io.student.rangiffler.RangifflerAuthApplication')
-        def apiProcess = start(api, 'io.student.rangiffler.RangifflerApiApplication')
-        try {
-            if (!waitForPort(9001, { authProcess.isAlive() })) {
-                throw new GradleException('rfr-auth exited before port 9001 opened')
-            }
-
-            def restarts = 0
-            while (true) {
-                if (!apiProcess.isAlive()) {
-                    if (restarts >= 3) {
-                        throw new GradleException('rfr-api exited before port 8081 opened')
-                    }
-                    restarts++
-                    taskLogger.lifecycle("Restarting rfr-api (attempt ${restarts})")
-                    apiProcess = start(api, 'io.student.rangiffler.RangifflerApiApplication')
-                }
-                if (waitForPort(8081, { apiProcess.isAlive() })) {
-                    break
-                }
-            }
-
-            apiProcess.waitFor()
-        } finally {
-            apiProcess?.destroy()
-            authProcess.destroy()
-        }
-    }
+    dependsOn ':rfr-auth:bootRun', ':rfr-api:bootRun'
 }
 
 tasks.register('e2e') {
