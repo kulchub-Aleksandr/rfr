@@ -55,10 +55,14 @@ test {
     jvmArgumentProviders.add({ ["-javaagent:${configurations.agent.singleFile}"] } as CommandLineArgumentProvider)
 }
 
+def playwrightInstallArgs = System.getProperty('os.name').toLowerCase().contains('linux')
+    ? ['install', '--with-deps', 'chromium']
+    : ['install', 'chromium']
+
 tasks.register('playwrightInstall', JavaExec) {
     group = 'verification'
-    description = 'Downloads the Chromium browser used by Playwright tests'
+    description = 'Downloads the Chromium browser (with OS dependencies on Linux) used by Playwright tests'
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'com.microsoft.playwright.CLI'
-    args 'install', 'chromium'
+    args playwrightInstallArgs
 }

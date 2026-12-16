@@ -76,6 +76,69 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - run: bash ./gradlew :rfr-e2e:testClasses --no-daemon
 
+  e2e-run:
+    needs: changes
+    if: >-
+      needs.changes.outputs.shared == 'true' ||
+      needs.changes.outputs.auth == 'true' ||
+      needs.changes.outputs.api == 'true' ||
+      needs.changes.outputs.e2e == 'true' ||
+      needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4.7
+        env:
+          MYSQL_ROOT_PASSWORD: secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -psecret --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: rfr-gql-client/package-lock.json
+      - run: npm ci
+        working-directory: rfr-gql-client
+      - name: Install Playwright Chromium
+        run: ./gradlew :rfr-e2e:playwrightInstall --no-daemon
+      - name: Start backends
+        run: |
+          nohup ./gradlew runAll --console=plain --no-daemon > /tmp/backends.log 2>&1 &
+      - name: Start frontend
+        working-directory: rfr-gql-client
+        run: |
+          nohup npm run dev > /tmp/frontend.log 2>&1 &
+      - name: Wait for ports
+        run: |
+          for port in 9001 8081 3001; do
+            echo "Waiting for port ${port}"
+            timeout 240 curl --silent --show-error --output /dev/null \
+              --retry 200 --retry-delay 1 --retry-connrefused --retry-all-errors \
+              --connect-timeout 2 "http://localhost:${port}"
+            echo "Port ${port} is ready"
+          done
+      - name: Run e2e tests
+        run: ./gradlew e2e --no-daemon --console=plain
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: rfr-e2e/build/allure-results
+          if-no-files-found: ignore
+
   frontend:
     needs: changes
     if: needs.changes.outputs.shared == 'true' || needs.changes.outputs.frontend == 'true'
