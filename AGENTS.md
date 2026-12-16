@@ -2,7 +2,7 @@
 
 Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map, photo feed, friends). Per-module READMEs and AGENTS.md are the source of truth for module details.
 
-## Modules
+## Modules (проверка wf)
 | Module | Role | Port |
 |---|---|---|
 | [rfr-api](rfr-api/README.md) ([AGENTS.md](rfr-api/AGENTS.md)) | GraphQL backend, OAuth 2.0 Resource Server | 8081 |
