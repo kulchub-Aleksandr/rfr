@@ -65,9 +65,14 @@
       "Bash(ri *)",
       "Bash(git push)",
       "Bash(git push *)",
+      "Bash(git -C* push*)",
       "Bash(rtk git push)",
       "Bash(rtk git push *)",
-      "Bash(rtk proxy git push *)"
+      "Bash(rtk git -C* push*)",
+      "Bash(rtk proxy git push *)",
+      "Bash(find *-delete*)",
+      "Bash(rtk find *-delete*)",
+      "Bash(rtk proxy find *-delete*)"
     ]
   }
 }
