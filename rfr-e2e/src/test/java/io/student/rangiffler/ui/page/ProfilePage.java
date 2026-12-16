@@ -38,7 +38,7 @@ public final class ProfilePage {
         new Page.GetByRoleOptions().setName("Location"));
     this.locationOptions = page.getByRole(AriaRole.OPTION);
     this.avatarInput = page.locator("main #image__input");
-    this.avatarImage = page.locator("main img[src^='data:image/']");
+    this.avatarImage = page.locator("main img.MuiAvatar-img[src^='data:image/']");
     this.saveButton = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName("Save").setExact(true));
     this.resetButton = page.getByRole(AriaRole.BUTTON,
