@@ -8,7 +8,7 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 | [rfr-api](rfr-api/README.md) ([AGENTS.md](rfr-api/AGENTS.md)) | GraphQL backend, OAuth 2.0 Resource Server | 8081 |
 | [rfr-auth](rfr-auth/README.md) ([AGENTS.md](rfr-auth/AGENTS.md)) | OAuth 2.1 / OIDC authorization server, user accounts | 9001 |
 | [rfr-gql-client](rfr-gql-client/README.md) | React + TypeScript SPA frontend | 3001 |
-| rfr-e2e | E2E tests (JUnit 6 + Playwright + Allure) | — |
+| [rfr-e2e](rfr-e2e/AGENTS.md) | E2E tests (JUnit 6 + Playwright + Allure) | — |
 
 ## Repo layout
 - Gradle multi-project (root `settings.gradle` includes **only** `rfr-api`, `rfr-auth`, `rfr-e2e`).
@@ -19,7 +19,7 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 - No comments and no Javadoc in code (Java, TypeScript, SQL, configs). Prefer clear names, small methods, and explicit types; delete stale comments when editing a file. Annotations (`@Step`, `@Test`, ...) are not comments.
 
 ## Commands
-- DB: `docker compose up -d --wait` (from root) — starts MySQL via `compose.yaml` and waits for the healthcheck.
+- DB: `docker compose up -d --wait mysql` (from root) — starts MySQL via `compose.yaml` and waits for the healthcheck.
 - Startup order: MySQL → `rfr-auth` → `rfr-api` → frontend. Exact commands are in each module's README/AGENTS.
 - Both backends (from root): `./gradlew runAll` — starts `rfr-auth` and `rfr-api` in parallel; waits for port 9001, and restarts `rfr-api` if it exited before `rfr-auth` became ready.
 - E2E (from root): `./gradlew e2e` — runs all `rfr-e2e` tests (`:rfr-e2e:test`, Playwright UI tests); no backend unit tests. See "Running tests" for when it may be run.
