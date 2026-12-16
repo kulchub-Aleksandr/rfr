@@ -7,7 +7,7 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 |---|---|---|
 | [rfr-api](rfr-api/README.md) ([AGENTS.md](rfr-api/AGENTS.md)) | GraphQL backend, OAuth 2.0 Resource Server | 8081 |
 | [rfr-auth](rfr-auth/README.md) ([AGENTS.md](rfr-auth/AGENTS.md)) | OAuth 2.1 / OIDC authorization server, user accounts | 9001 |
-| [rfr-gql-client](rfr-gql-client/README.md) | React + TypeScript SPA frontend | 3001 |
+| [rfr-gql-client](rfr-gql-client/README.md) ([AGENTS.md](rfr-gql-client/AGENTS.md)) | React + TypeScript SPA frontend | 3001 |
 | [rfr-e2e](rfr-e2e/AGENTS.md) | E2E tests (JUnit 6 + Playwright + Allure) | — |
 
 ## Repo layout
