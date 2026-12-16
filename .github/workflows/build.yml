@@ -9,7 +9,7 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      shared: ${{ steps.filter.outputs.shared }}
+      shared: ${{ steps.filter-shared.outputs.shared }}
       auth: ${{ steps.filter.outputs.auth }}
       api: ${{ steps.filter.outputs.api }}
       e2e: ${{ steps.filter.outputs.e2e }}
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: dorny/paths-filter@v3
-        id: filter
+        id: filter-shared
         with:
           filters: |
             shared:
@@ -28,14 +28,23 @@ jobs:
               - gradlew
               - gradlew.bat
               - .github/workflows/**
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          predicate-quantifier: 'every'
+          filters: |
             auth:
-              - rfr-auth/**
+              - 'rfr-auth/**'
+              - '!**/*.md'
             api:
-              - rfr-api/**
+              - 'rfr-api/**'
+              - '!**/*.md'
             e2e:
-              - rfr-e2e/**
+              - 'rfr-e2e/**'
+              - '!**/*.md'
             frontend:
-              - rfr-gql-client/**
+              - 'rfr-gql-client/**'
+              - '!**/*.md'
 
   auth:
     needs: changes
