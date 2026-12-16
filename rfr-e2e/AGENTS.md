@@ -9,10 +9,13 @@ E2E tests for Rangiffler: JUnit 6 + Playwright + Allure, with JDBC fixtures agai
 ./gradlew :rfr-e2e:compileTestJava
 ./gradlew :rfr-e2e:playwrightInstall
 ./gradlew e2e
+./gradlew e2eReport
 ```
 
 - `./gradlew e2e` runs all tests via `:rfr-e2e:test`; the `test` task is configured with
   `outputs.upToDateWhen { false }` so it is never skipped as `UP-TO-DATE`.
+- `./gradlew e2eReport` runs `e2e` and then builds the Allure report via `:rfr-e2e:allureReport`
+  (`finalizedBy`), even when tests fail.
 - Running `./gradlew e2e` / `./gradlew :rfr-e2e:test` needs the live stack (MySQL, `rfr-auth`, `rfr-api`,
   frontend) and explicit user permission. `compileTestJava` is safe without it.
 - `playwrightInstall` downloads Chromium used by Playwright tests.

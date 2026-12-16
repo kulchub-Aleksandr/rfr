@@ -56,3 +56,11 @@ tasks.register('e2e') {
 
     dependsOn ':rfr-e2e:test'
 }
+
+tasks.register('e2eReport') {
+    group = 'verification'
+    description = 'Runs all rfr-e2e tests and builds the Allure report'
+
+    dependsOn 'e2e'
+    finalizedBy ':rfr-e2e:allureReport'
+}
