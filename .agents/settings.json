@@ -14,5 +14,60 @@
       }
     ]
   },
-  "enabledMcpjsonServers": ["playwright", "amplicode", "chrome-devtools"]
+  "enabledMcpjsonServers": ["playwright", "amplicode", "chrome-devtools"],
+  "permissions": {
+    "allow": [
+      "Bash(docker compose up -d --wait)",
+      "Bash(docker compose up -d --wait mysql)",
+      "Bash(docker compose ps)",
+      "Bash(docker compose logs *)",
+      "Bash(docker compose stop)",
+      "Bash(docker compose down)",
+      "Bash(./gradlew build)",
+      "Bash(./gradlew runAll)",
+      "Bash(./gradlew :rfr-auth:bootRun)",
+      "Bash(./gradlew :rfr-api:bootRun)",
+      "Bash(../gradlew bootRun)",
+      "Bash(./gradlew :rfr-api:generateJava)",
+      "Bash(./gradlew e2e)",
+      "Bash(./gradlew :rfr-e2e:test)",
+      "Bash(./gradlew :rfr-e2e:test *)",
+      "Bash(./gradlew :rfr-e2e:compileTestJava)",
+      "Bash(./gradlew :rfr-e2e:allureReport)",
+      "Bash(./gradlew :rfr-e2e:allureServe)",
+      "Bash(./gradlew.bat build)",
+      "Bash(./gradlew.bat runAll)",
+      "Bash(./gradlew.bat :rfr-auth:bootRun)",
+      "Bash(./gradlew.bat :rfr-api:bootRun)",
+      "Bash(../gradlew.bat bootRun)",
+      "Bash(./gradlew.bat :rfr-api:generateJava)",
+      "Bash(./gradlew.bat e2e)",
+      "Bash(./gradlew.bat :rfr-e2e:test)",
+      "Bash(./gradlew.bat :rfr-e2e:test *)",
+      "Bash(./gradlew.bat :rfr-e2e:compileTestJava)",
+      "Bash(./gradlew.bat :rfr-e2e:allureReport)",
+      "Bash(./gradlew.bat :rfr-e2e:allureServe)",
+      "Bash(npm ci)",
+      "Bash(npm i)",
+      "Bash(npm install)",
+      "Bash(npm run dev)",
+      "Bash(npm run build)",
+      "Bash(npm run lint)",
+      "Bash(npm run preview)"
+    ],
+    "deny": [
+      "Bash(rm)",
+      "Bash(rm *)",
+      "Bash(rtk proxy rm *)",
+      "Bash(rmdir *)",
+      "Bash(del *)",
+      "Bash(Remove-Item *)",
+      "Bash(ri *)",
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(rtk git push)",
+      "Bash(rtk git push *)",
+      "Bash(rtk proxy git push *)"
+    ]
+  }
 }
