@@ -19,6 +19,7 @@ E2E tests for Rangiffler: JUnit 6 + Playwright + Allure, with JDBC fixtures agai
 - Running `./gradlew e2e` / `./gradlew :rfr-e2e:test` needs the live stack (MySQL, `rfr-auth`, `rfr-api`,
   frontend) and explicit user permission. `compileTestJava` is safe without it.
 - `playwrightInstall` downloads Chromium used by Playwright tests.
+- CI runs `:rfr-e2e:testClasses` in the `e2e` job of `.github/workflows/build.yml`.
 
 ## Configuration
 
