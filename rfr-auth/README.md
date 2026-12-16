@@ -189,7 +189,7 @@ OAuth-авторизации, consent и ключи в БД не хранятс�
 
 ```bash
 # из корня проекта: MySQL в Docker (compose.yaml)
-docker compose up -d --wait
+docker compose up -d --wait mysql
 
 cd rfr-auth
 ../gradlew bootRun

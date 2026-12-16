@@ -224,7 +224,7 @@ UUID пользователя в `rangiffler-api` и `rangiffler-auth` неза�
 
 ```bash
 # из корня проекта: MySQL в Docker (compose.yaml)
-docker compose up -d --wait
+docker compose up -d --wait mysql
 
 cd rfr-api
 ../gradlew bootRun

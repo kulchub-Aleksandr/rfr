@@ -77,7 +77,7 @@ Mock контроллеры возвращают статические данн
 #### 1. Запусти зависимости (БД):
 
 ```bash
-docker compose up -d --wait
+docker compose up -d --wait mysql
 ```
 
 Docker Compose поднимет MySQL 8.4 в контейнере и дождется прохождения healthcheck.
