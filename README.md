@@ -77,10 +77,10 @@ Mock контроллеры возвращают статические данн
 #### 1. Запусти зависимости (БД):
 
 ```bash
-bash localenv.sh
+docker compose up -d --wait mysql
 ```
 
-Скрипт запустит MySQL в Docker контейнере.
+Docker Compose поднимет MySQL 8.4 в контейнере и дождется прохождения healthcheck.
 
 #### 2. Запусти rfr-auth:
 
@@ -102,13 +102,25 @@ rfr-api стартанет на порту 8081: http://localhost:8081/graphql
 
 GraphiQL интерфейс доступен по адресу: http://localhost:8081/graphiql
 
+Оба бэкенда можно запустить одной командой из корня проекта:
+
+```bash
+./gradlew runAll
+```
+
+Таск запускает `rfr-auth` и `rfr-api` параллельно через `bootRun` (требуется `org.gradle.parallel=true` в `gradle.properties`).
+
 #### 4. Обнови зависимости и запускай фронт:
 
 ```bash
 cd rfr-gql-client
-npm i
+npm ci
 npm run dev
 ```
+
+`npm ci` ставит зависимости строго по `package-lock.json` (для чистого клона и воспроизводимости); при добавлении или обновлении зависимостей используйте `npm install <пакет>`.
+
+Проверки `npm run lint` и `npm run build` для фронтенда также выполняются в CI workflow `.github/workflows/build.yml` (job `frontend`).
 
 Фронт стартанет в твоем браузере на порту 3001: http://localhost:3001/
 
@@ -118,6 +130,22 @@ npm run dev
 
 Mock контроллеры в rfr-api будут возвращать статические данные из JSON файлов для ленты фотографий.
 Реальная работа с пользователями и странами уже реализована через базу данных.
+
+#### 6. Запусти E2E-тесты (опционально):
+
+```bash
+./gradlew e2e
+```
+
+Таск запускает все тесты модуля `rfr-e2e` (`:rfr-e2e:test`). Перед запуском должны быть подняты MySQL, `rfr-auth`, `rfr-api` и frontend.
+
+Чтобы после прогона сразу собрать Allure-отчет (в том числе если тесты упали):
+
+```bash
+./gradlew e2eReport
+```
+
+Таск запускает `e2e` и затем `:rfr-e2e:allureReport`.
 
 
 # Что дальше?
