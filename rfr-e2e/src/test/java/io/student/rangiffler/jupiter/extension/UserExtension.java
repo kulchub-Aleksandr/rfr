@@ -21,7 +21,9 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
     final Parameter[] parameters = context.getRequiredTestMethod().getParameters();
     for (int index = 0; index < parameters.length; index++) {
       if (parameters[index].isAnnotationPresent(User.class)) {
-        context.getStore(NAMESPACE).put(key(index), UserFixture.create());
+        UserFixture fixture = new UserFixture(TestUser.random());
+        context.getStore(NAMESPACE).put(key(index), fixture);
+        fixture.create();
       }
     }
   }
@@ -30,7 +32,10 @@ public class UserExtension implements BeforeEachCallback, ParameterResolver {
   public boolean supportsParameter(ParameterContext parameterContext,
                                    ExtensionContext extensionContext) throws ParameterResolutionException {
     return parameterContext.isAnnotated(User.class)
-        && TestUser.class.isAssignableFrom(parameterContext.getParameter().getType());
+        && TestUser.class.isAssignableFrom(parameterContext.getParameter().getType())
+        && extensionContext.getTestMethod()
+        .filter(parameterContext.getDeclaringExecutable()::equals)
+        .isPresent();
   }
 
   @Override

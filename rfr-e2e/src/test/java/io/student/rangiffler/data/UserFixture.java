@@ -36,11 +36,9 @@ public final class UserFixture implements AutoCloseable {
     this.user = user;
   }
 
-  public static UserFixture create() {
-    final TestUser user = TestUser.random();
+  public void create() {
     createAuthUser(user);
     createApiUser(user);
-    return new UserFixture(user);
   }
 
   public TestUser user() {
@@ -50,18 +48,15 @@ public final class UserFixture implements AutoCloseable {
   @Override
   public void close() {
     RuntimeException failure = null;
-    try {
-      deleteAuthUser(user);
-    } catch (RuntimeException e) {
-      failure = e;
-    }
-    try {
-      deleteApiUser(user);
-    } catch (RuntimeException e) {
-      if (failure == null) {
-        failure = e;
-      } else {
-        failure.addSuppressed(e);
+    for (Databases database : List.of(Databases.API, Databases.AUTH)) {
+      try {
+        delete(database);
+      } catch (RuntimeException e) {
+        if (failure == null) {
+          failure = e;
+        } else {
+          failure.addSuppressed(e);
+        }
       }
     }
     if (failure != null) {
@@ -69,12 +64,19 @@ public final class UserFixture implements AutoCloseable {
     }
   }
 
+  private void delete(Databases database) {
+    switch (database) {
+      case API -> deleteApiUser(user);
+      case AUTH -> deleteAuthUser(user);
+    }
+  }
+
   private static void createAuthUser(TestUser user) {
     Jdbc.inTransaction(Databases.AUTH, client -> {
-      client.sql(CREATE_AUTH_USER)
+      requireOneRow(client.sql(CREATE_AUTH_USER)
           .param("username", user.username())
           .param("password", PASSWORD_ENCODER.encode(user.password()))
-          .update();
+          .update(), String.format("Cannot create auth user %s", user.username()));
       grantAuthority(client, user.username(), "read");
       grantAuthority(client, user.username(), "write");
     });
@@ -82,13 +84,10 @@ public final class UserFixture implements AutoCloseable {
 
   private static void createApiUser(TestUser user) {
     Jdbc.inTransaction(Databases.API, client -> {
-      final int created = client.sql(CREATE_API_USER)
+      requireOneRow(client.sql(CREATE_API_USER)
           .param("username", user.username())
           .param("code", "ru")
-          .update();
-      if (created == 0) {
-        throw new IllegalStateException("Country 'ru' was not found in the API database");
-      }
+          .update(), String.format("Cannot create api user %s because country 'ru' is missing", user.username()));
     });
   }
 
@@ -136,12 +135,15 @@ public final class UserFixture implements AutoCloseable {
   }
 
   private static void grantAuthority(JdbcClient client, String username, String authority) {
-    final int created = client.sql(GRANT_AUTHORITY)
+    requireOneRow(client.sql(GRANT_AUTHORITY)
         .param("authority", authority)
         .param("username", username)
-        .update();
-    if (created == 0) {
-      throw new IllegalStateException("User '" + username + "' was not found in the auth database");
+        .update(), String.format("User '%s' was not found in the auth database", username));
+  }
+
+  private static void requireOneRow(int updated, String message) {
+    if (updated != 1) {
+      throw new IllegalStateException(message);
     }
   }
 }
