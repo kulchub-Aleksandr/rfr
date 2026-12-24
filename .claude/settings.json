@@ -6,13 +6,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/java-compile-check.sh\"",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/java-compile-check.sh\"",
             "timeout": 180,
             "statusMessage": "Проверка компиляции Java"
           },
           {
             "type": "command",
-            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.agents/hooks/ts-compile-check.sh\"",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/ts-compile-check.sh\"",
             "timeout": 180,
             "statusMessage": "Проверка типов TypeScript"
           }
