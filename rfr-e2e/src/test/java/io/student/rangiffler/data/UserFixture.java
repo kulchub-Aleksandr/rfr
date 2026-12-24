@@ -38,7 +38,16 @@ public final class UserFixture implements AutoCloseable {
 
   public void create() {
     createAuthUser(user);
-    createApiUser(user);
+    try {
+      createApiUser(user);
+    } catch (Throwable failure) {
+      try {
+        deleteAuthUser(user);
+      } catch (Throwable rollbackFailure) {
+        failure.addSuppressed(rollbackFailure);
+      }
+      throw failure;
+    }
   }
 
   public TestUser user() {
