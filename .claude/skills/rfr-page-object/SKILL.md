@@ -238,7 +238,7 @@ private Locator locationOption(String country) {
 
 ```java
 this.avatarInput = page.locator("main #image__input");
-this.avatarImage = page.locator("main img[src^='data:image/']");
+this.avatarImage = avatarInput.locator("xpath=..").locator("img");
 ```
 
 ### 4. CSS только там, где нет роли
