@@ -38,7 +38,7 @@ public final class ProfilePage {
         new Page.GetByRoleOptions().setName("Location"));
     this.locationOptions = page.getByRole(AriaRole.OPTION);
     this.avatarInput = page.locator("main #image__input");
-    this.avatarImage = page.locator("main img[src^='data:image/']");
+    this.avatarImage = avatarInput.locator("xpath=..").locator("img");
     this.saveButton = page.getByRole(AriaRole.BUTTON,
         new Page.GetByRoleOptions().setName("Save").setExact(true));
     this.resetButton = page.getByRole(AriaRole.BUTTON,
@@ -131,9 +131,10 @@ public final class ProfilePage {
     return this;
   }
 
-  @Step("Проверить, что аватар отображается")
-  public ProfilePage checkThatAvatarDisplayed() {
+  @Step("Проверить, что отображается загруженный аватар")
+  public ProfilePage checkThatAvatarEquals(String avatarDataUrl) {
     assertThat(avatarImage).isVisible();
+    assertThat(avatarImage).hasAttribute("src", avatarDataUrl);
     return this;
   }
 
