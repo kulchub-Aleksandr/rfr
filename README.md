@@ -30,7 +30,7 @@
 
 ```
 rfr/
-├── rfr-auth/              # OAuth 2.0 Authorization Server (готов)
+├── rfr-auth/              # OAuth 2.1 / OIDC Authorization Server (готов)
 ├── rfr-api/               # GraphQL API Backend (базовая реализация)
 │   ├── Mock контроллеры для фотографий
 │   ├── Реальные контроллеры для пользователей и стран
@@ -77,10 +77,10 @@ Mock контроллеры возвращают статические данн
 #### 1. Запусти зависимости (БД):
 
 ```bash
-bash localenv.sh
+docker compose up -d --wait mysql
 ```
 
-Скрипт запустит MySQL в Docker контейнере.
+Docker Compose поднимет MySQL 8.4 в контейнере и дождется прохождения healthcheck.
 
 #### 2. Запусти rfr-auth:
 
@@ -100,15 +100,27 @@ cd rfr-api
 
 rfr-api стартанет на порту 8081: http://localhost:8081/graphql
 
-GraphiQL интерфейс доступен по адресу: http://localhost:8081/graphiql
+GraphiQL интерфейс доступен по адресу: http://localhost:8081/graphiql (доступ требует access token, как и остальные запросы кроме `POST /graphql`)
+
+Оба бэкенда можно запустить одной командой из корня проекта:
+
+```bash
+./gradlew runAll
+```
+
+Таск запускает `rfr-auth` и `rfr-api` параллельно через `bootRun` (требуется `org.gradle.parallel=true` в `gradle.properties`).
 
 #### 4. Обнови зависимости и запускай фронт:
 
 ```bash
 cd rfr-gql-client
-npm i
+npm ci
 npm run dev
 ```
+
+`npm ci` ставит зависимости строго по `package-lock.json` (для чистого клона и воспроизводимости); при добавлении или обновлении зависимостей используйте `npm install <пакет>`.
+
+Проверки `npm run lint` и `npm run build` для фронтенда также выполняются в CI workflow `.github/workflows/build.yml` (job `frontend`).
 
 Фронт стартанет в твоем браузере на порту 3001: http://localhost:3001/
 
@@ -118,6 +130,41 @@ npm run dev
 
 Mock контроллеры в rfr-api будут возвращать статические данные из JSON файлов для ленты фотографий.
 Реальная работа с пользователями и странами уже реализована через базу данных.
+
+#### 6. Запусти E2E-тесты (опционально):
+
+```bash
+./gradlew e2e
+```
+
+Таск запускает все тесты модуля `rfr-e2e` (`:rfr-e2e:test`). Перед запуском должны быть подняты MySQL, `rfr-auth`, `rfr-api` и frontend.
+
+Чтобы после прогона сразу собрать Allure-отчет (в том числе если тесты упали):
+
+```bash
+./gradlew e2eReport
+```
+
+Таск запускает `e2e` и затем `:rfr-e2e:allureReport`.
+
+#### Проверка компиляции перед коммитом (хуки)
+
+Скрипт `.claude/hooks/compile-java.sh` проверяет изменённый Java-файл (`compileTestJava`/`compileJava` нужного Gradle-модуля) или TypeScript-файл в `rfr-gql-client` (`npx tsc --noEmit`) и печатает `[compile-check] ...: OK|FAILED`.
+
+Запустить вручную (на Windows — через Git Bash):
+
+```bash
+bash .claude/hooks/compile-java.sh rfr-e2e/src/test/java/io/student/rangiffler/ui/page/ProfilePage.java
+```
+
+С флагом `--strict` скрипт возвращает ненулевой код при ошибке компиляции, а `--claude` печатает JSON для `PostToolUse` с `additionalContext`, чтобы результат проверки попал в agent loop Claude Code. Kilo получает тот же вывод через плагин, который добавляет его к результату инструмента. Скрипт вызывается из:
+
+- Claude Code — хуком `PostToolUse` в `.claude/settings.json` после правок `Edit`/`Write`/`MultiEdit`;
+- Kilo — плагином `.kilo/plugin/compile-check.ts` после `edit`/`write`/`patch`;
+- CI — workflow `.github/workflows/build.yml` дополнительно собирает Gradle-модули и фронтенд.
+- Другие агенты (Cursor, Codex, GigaCode) не читают эти конфиги: для них остаётся CI, а хук подключается отдельно в их конфиге.
+
+Хук даёт быструю локальную обратную связь, но не заменяет CI и `./gradlew build`: он не является единственной защитой от сломанного кода.
 
 
 # Что дальше?
@@ -481,14 +528,14 @@ message UsersResponse {
 (`JwtAuthenticationConverter` в `RangifflerApiConfiguration`). `id_token` предназначен фронтенду (`aud` = client_id),
 поэтому API его отвергает с 401. Фронтенд использует `id_token` только как `id_token_hint` при logout.
 
-   Access token живет 10 минут. При logout фронтенд отзывает его через `POST /oauth2/revoke` (RFC 7009, публичный клиент
+   Access token живет 30 минут. При logout фронтенд отзывает его через `POST /oauth2/revoke` (RFC 7009, публичный клиент
 идентифицируется по `client_id`), а затем вызывает OIDC logout. Учтите: access token - самодостаточный JWT, `rfr-api`
 проверяет его локально по подписи и не знает об отзыве, поэтому отозванный токен продолжает приниматься API до `exp`.
 Отзыв делает недействительной авторизацию на стороне `rfr-auth`; мгновенный отказ API потребовал бы opaque-токенов
 и introspection.
 
-   Для локального тестирования вы можете открыть страницу
-GraphiQL (`spring.graphql.graphiql.enabled: true` уже включен в `application.yml`):
+   Для локального тестирования GraphiQL (`spring.graphql.graphiql.enabled: true` уже включен в `application.yml`)
+доступ к самой странице `/graphiql` требует аутентификации, как и все запросы кроме `POST /graphql`:
 ```java
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -497,14 +544,13 @@ GraphiQL (`spring.graphql.graphiql.enabled: true` уже включен в `appl
             .authorizeHttpRequests(customizer ->
                 customizer
                     .requestMatchers(HttpMethod.POST, "/graphql").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/graphiql/**").permitAll()
                     .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();
     }
 ```
-   Сами запросы из GraphiQL все равно потребуют токен - добавьте заголовок `Authorization: Bearer <access_token>` в разделе Headers
+   Запросы из GraphiQL тоже потребуют токен - добавьте заголовок `Authorization: Bearer <access_token>` в разделе Headers
 (токен можно взять в `localStorage` фронта после логина).
 
 ###### GraphQL контроллеры и @SchemaMapping

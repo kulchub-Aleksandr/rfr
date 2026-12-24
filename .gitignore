@@ -33,5 +33,15 @@ dist/
 Thumbs.db
 
 # Local agent notes
-AGENTS.md
 docs/
+.kilo/*
+!.kilo/plugin/
+.kilo/plugin/*
+!.kilo/plugin/compile-check.ts
+!.kilo/kilo.json
+.kilocode/
+amplicode.xml
+*.bundle
+
+# Playwright MCP
+.playwright-mcp/
