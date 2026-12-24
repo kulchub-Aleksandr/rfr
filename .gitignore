@@ -34,7 +34,10 @@ Thumbs.db
 
 # Local agent notes
 docs/
-.kilo/
+.kilo/*
+!.kilo/plugin/
+.kilo/plugin/*
+!.kilo/plugin/compile-check.ts
 .kilocode/
 amplicode.xml
 *.bundle

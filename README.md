@@ -147,6 +147,25 @@ Mock контроллеры в rfr-api будут возвращать стат�
 
 Таск запускает `e2e` и затем `:rfr-e2e:allureReport`.
 
+#### Проверка компиляции перед коммитом (хуки)
+
+Скрипт `.claude/hooks/compile-java.sh` проверяет изменённый Java-файл (`compileTestJava`/`compileJava` нужного Gradle-модуля) или TypeScript-файл в `rfr-gql-client` (`npx tsc --noEmit`) и печатает `[compile-check] ...: OK|FAILED`.
+
+Запустить вручную (на Windows — через Git Bash):
+
+```bash
+bash .claude/hooks/compile-java.sh rfr-e2e/src/test/java/io/student/rangiffler/ui/page/ProfilePage.java
+```
+
+С флагом `--strict` скрипт возвращает ненулевой код при ошибке компиляции, а `--claude` печатает JSON для `PostToolUse` с `additionalContext`, чтобы результат проверки попал в agent loop Claude Code. Kilo получает тот же вывод через плагин, который добавляет его к результату инструмента. Скрипт вызывается из:
+
+- Claude Code — хуком `PostToolUse` в `.claude/settings.json` после правок `Edit`/`Write`/`MultiEdit`;
+- Kilo — плагином `.kilo/plugin/compile-check.ts` после `edit`/`write`/`patch`;
+- CI — workflow `.github/workflows/build.yml` дополнительно собирает Gradle-модули и фронтенд.
+- Другие агенты (Cursor, Codex, GigaCode) не читают эти конфиги: для них остаётся CI, а хук подключается отдельно в их конфиге.
+
+Хук даёт быструю локальную обратную связь, но не заменяет CI и `./gradlew build`: он не является единственной защитой от сломанного кода.
+
 
 # Что дальше?
 

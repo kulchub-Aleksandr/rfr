@@ -1,5 +1,27 @@
 #!/usr/bin/env bash
 
+STRICT=0
+MODE="plain"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --strict)
+      STRICT=1
+      shift
+      ;;
+    --claude)
+      MODE="json"
+      shift
+      ;;
+    --)
+      shift
+      break
+      ;;
+    *)
+      break
+      ;;
+  esac
+done
+
 FILE_PATH="${1:-${FILE_PATH:-${CHANGED_FILE:-${TOOL_FILE_PATH:-}}}}"
 
 if [[ -z "$FILE_PATH" && ! -t 0 ]]; then
@@ -9,9 +31,10 @@ if [[ -z "$FILE_PATH" && ! -t 0 ]]; then
   fi
 fi
 
+FILE_PATH="$(printf '%s' "$FILE_PATH" | sed 's/\\\\/\\/g')"
 FILE_PATH="${FILE_PATH//\\//}"
 
-if [[ "$FILE_PATH" != *.java ]]; then
+if [[ -z "$FILE_PATH" ]]; then
   exit 0
 fi
 
@@ -20,6 +43,7 @@ if command -v cygpath >/dev/null 2>&1; then
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+CLIENT="$ROOT/rfr-gql-client"
 
 if [[ "$FILE_PATH" != /* ]]; then
   FILE_PATH="$ROOT/$FILE_PATH"
@@ -29,6 +53,48 @@ FILE_DIR="$(dirname "$FILE_PATH")"
 if [[ -d "$FILE_DIR" ]]; then
   FILE_DIR="$(cd "$FILE_DIR" && pwd)"
   FILE_PATH="$FILE_DIR/$(basename "$FILE_PATH")"
+fi
+
+finish() {
+  if [[ "$1" != "OK" && "$STRICT" -eq 1 ]]; then
+    exit 1
+  fi
+  exit 0
+}
+
+emit() {
+  local label="$1"
+  local status="$2"
+  local output="$3"
+  local text="[compile-check] ${label}: ${status}"
+  if [[ -n "$output" ]]; then
+    text="${text}"$'\n'"${output}"
+  fi
+  if [[ "$MODE" == "json" ]]; then
+    local escaped
+    escaped="$(printf '%s' "$text" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/\t/\\t/g' -e 's/\r/\\r/g' | awk '{printf "%s\\n", $0}')"
+    printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"%s"}}\n' "$escaped"
+  else
+    printf '%s\n' "$text"
+  fi
+}
+
+if [[ "$FILE_PATH" == *.ts || "$FILE_PATH" == *.tsx ]]; then
+  case "/$FILE_PATH" in
+    "/$CLIENT/"*) ;;
+    *) exit 0 ;;
+  esac
+  if OUTPUT="$(cd "$CLIENT" && npx tsc --noEmit 2>&1)"; then
+    STATUS="OK"
+  else
+    STATUS="FAILED"
+  fi
+  emit "npx tsc --noEmit" "$STATUS" "$OUTPUT"
+  finish "$STATUS"
+fi
+
+if [[ "$FILE_PATH" != *.java ]]; then
+  exit 0
 fi
 
 MODULE_DIR="$FILE_DIR"
@@ -66,8 +132,5 @@ else
   STATUS="FAILED"
 fi
 
-printf '[java-compile-check] %s: %s\n' "$TASK" "$STATUS"
-if [[ -n "$OUTPUT" ]]; then
-  printf '%s\n' "$OUTPUT"
-fi
-exit 0
+emit "$TASK" "$STATUS" "$OUTPUT"
+finish "$STATUS"
