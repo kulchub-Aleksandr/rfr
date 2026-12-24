@@ -38,6 +38,7 @@ docs/
 !.kilo/plugin/
 .kilo/plugin/*
 !.kilo/plugin/compile-check.ts
+!.kilo/kilo.json
 .kilocode/
 amplicode.xml
 *.bundle

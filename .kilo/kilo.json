@@ -1,0 +1,63 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "mcp": {
+    "playwright": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "@playwright/mcp@latest"],
+      "enabled": true
+    },
+    "chrome-devtools": {
+      "type": "local",
+      "command": ["cmd", "/c", "npx", "-y", "chrome-devtools-mcp@latest"],
+      "enabled": true
+    },
+    "amplicode": {
+      "type": "remote",
+      "url": "http://127.0.0.1:64442/stream",
+      "enabled": true
+    }
+  },
+  "permission": {
+    "bash": {
+      "*": "ask",
+      "docker compose up -d --wait": "allow",
+      "docker compose up -d --wait mysql": "allow",
+      "docker compose ps": "allow",
+      "docker compose logs *": "allow",
+      "docker compose stop": "allow",
+      "docker compose down": "allow",
+      "rtk docker compose *": "allow",
+      "./gradlew *": "allow",
+      "./gradlew.bat *": "allow",
+      "../gradlew bootRun": "allow",
+      "../gradlew.bat bootRun": "allow",
+      "rtk ./gradlew *": "allow",
+      "rtk ./gradlew.bat *": "allow",
+      "npm ci": "allow",
+      "npm i": "allow",
+      "npm install": "allow",
+      "npm run dev": "allow",
+      "npm run build": "allow",
+      "npm run lint": "allow",
+      "npm run preview": "allow",
+      "rtk npm *": "allow",
+      "rm": "deny",
+      "rm *": "deny",
+      "rtk proxy rm *": "deny",
+      "rmdir *": "deny",
+      "del *": "deny",
+      "Remove-Item *": "deny",
+      "ri *": "deny",
+      "git push": "ask",
+      "git push *": "ask",
+      "git -C* push*": "ask",
+      "rtk git push": "ask",
+      "rtk git push *": "ask",
+      "rtk git -C* push*": "ask",
+      "rtk proxy git push *": "ask",
+      "find *-delete*": "deny",
+      "rtk find *-delete*": "deny",
+      "rtk proxy find *-delete*": "deny"
+    }
+  }
+}

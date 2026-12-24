@@ -39,4 +39,4 @@ Rangiffler (rfr) — QA.GURU Advanced diploma project: a GraphQL travel app (map
 
 ## Git / PR
 - `origin` is the personal fork `kulchub-Aleksandr/rfr`; `upstream` is `qa-guru/rfr`. Push branches to `origin`; homework PRs target the fork, not upstream.
-- `AGENTS.md` (root and per-module), `.claude/**` and `.kilo/plugin/compile-check.ts` are tracked. Only `docs/` and the rest of `.kilo/` stay local.
+- `AGENTS.md` (root and per-module), `.claude/**`, `.kilo/plugin/compile-check.ts` and `.kilo/kilo.json` are tracked. Only `docs/` and the rest of `.kilo/` stay local.
