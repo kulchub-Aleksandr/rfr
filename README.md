@@ -30,7 +30,7 @@
 
 ```
 rfr/
-├── rfr-auth/              # OAuth 2.0 Authorization Server (готов)
+├── rfr-auth/              # OAuth 2.1 / OIDC Authorization Server (готов)
 ├── rfr-api/               # GraphQL API Backend (базовая реализация)
 │   ├── Mock контроллеры для фотографий
 │   ├── Реальные контроллеры для пользователей и стран
@@ -100,7 +100,7 @@ cd rfr-api
 
 rfr-api стартанет на порту 8081: http://localhost:8081/graphql
 
-GraphiQL интерфейс доступен по адресу: http://localhost:8081/graphiql
+GraphiQL интерфейс доступен по адресу: http://localhost:8081/graphiql (доступ требует access token, как и остальные запросы кроме `POST /graphql`)
 
 Оба бэкенда можно запустить одной командой из корня проекта:
 
@@ -509,14 +509,14 @@ message UsersResponse {
 (`JwtAuthenticationConverter` в `RangifflerApiConfiguration`). `id_token` предназначен фронтенду (`aud` = client_id),
 поэтому API его отвергает с 401. Фронтенд использует `id_token` только как `id_token_hint` при logout.
 
-   Access token живет 10 минут. При logout фронтенд отзывает его через `POST /oauth2/revoke` (RFC 7009, публичный клиент
+   Access token живет 30 минут. При logout фронтенд отзывает его через `POST /oauth2/revoke` (RFC 7009, публичный клиент
 идентифицируется по `client_id`), а затем вызывает OIDC logout. Учтите: access token - самодостаточный JWT, `rfr-api`
 проверяет его локально по подписи и не знает об отзыве, поэтому отозванный токен продолжает приниматься API до `exp`.
 Отзыв делает недействительной авторизацию на стороне `rfr-auth`; мгновенный отказ API потребовал бы opaque-токенов
 и introspection.
 
-   Для локального тестирования вы можете открыть страницу
-GraphiQL (`spring.graphql.graphiql.enabled: true` уже включен в `application.yml`):
+   Для локального тестирования GraphiQL (`spring.graphql.graphiql.enabled: true` уже включен в `application.yml`)
+доступ к самой странице `/graphiql` требует аутентификации, как и все запросы кроме `POST /graphql`:
 ```java
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -525,14 +525,13 @@ GraphiQL (`spring.graphql.graphiql.enabled: true` уже включен в `appl
             .authorizeHttpRequests(customizer ->
                 customizer
                     .requestMatchers(HttpMethod.POST, "/graphql").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/graphiql/**").permitAll()
                     .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();
     }
 ```
-   Сами запросы из GraphiQL все равно потребуют токен - добавьте заголовок `Authorization: Bearer <access_token>` в разделе Headers
+   Запросы из GraphiQL тоже потребуют токен - добавьте заголовок `Authorization: Bearer <access_token>` в разделе Headers
 (токен можно взять в `localStorage` фронта после логина).
 
 ###### GraphQL контроллеры и @SchemaMapping

@@ -155,7 +155,7 @@ Whitespace проверяется через `Character.isWhitespace` (проб�
 4. rfr-auth -> 302 http://localhost:3001/authorized?code=...   (экран согласия появится, только если запросить scope кроме openid)
 5. Frontend -> POST /oauth2/token
                grant_type=authorization_code&code=...&redirect_uri=...&client_id=client&code_verifier=...
-6. rfr-auth -> { "access_token": "...", "id_token": "...", "token_type": "Bearer", "expires_in": 599, "scope": "openid" }
+6. rfr-auth -> { "access_token": "...", "id_token": "...", "token_type": "Bearer", "expires_in": 1799, "scope": "openid" }
 ```
 
 Фронтенд сохраняет `access_token` и `id_token` в localStorage и передает в `rfr-api` только access token.

@@ -32,4 +32,4 @@ Both backends from the repo root: `./gradlew runAll`.
 - Friendship mutations take **API** UUIDs, not auth UUIDs. GraphQL errors always return HTTP 200; the
   classifications are listed in `README.md#ошибки` and the frontend renders only `BAD_REQUEST` / `NOT_FOUND`.
 - Flyway only (`ddl-auto: none`, `open-in-view: false`); add changes as `V2__...sql`.
-- There are no unit/integration tests in this module; `rfr-e2e` only has a placeholder `SimpleTest`.
+- There are no unit/integration tests in this module; verify changes by running the server or via e2e tests in `rfr-e2e` (see its AGENTS.md).

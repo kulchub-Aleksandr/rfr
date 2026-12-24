@@ -40,7 +40,7 @@ rfr-gql-client/src/
 │   ├── PhotoContainer/     # Сетка фото, скелетоны, бесконечная прокрутка, пустые состояния
 │   ├── PhotoCard/          # Карточка: фото 4:3, страна, лайк, меню владельца (Edit / Delete)
 │   ├── AddPhotoFab/        # Плавающая кнопка "Add photo"
-│   ├── PhotoModal/         # Только formValidate.ts - начальное состояние и валидация формы фото
+│   ├── PhotoModal/         # formValidate.ts (состояние и валидация формы фото), index.tsx (модальное окно добавления/редактирования)
 │   ├── ImageUpload/, CountrySelect/
 │   ├── ProfileForm/        # Форма профиля
 │   ├── PeopleTable/        # All / Friends / Income / Outcome, карточки на узких экранах

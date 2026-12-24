@@ -27,5 +27,5 @@ Both backends from the repo root: `./gradlew runAll`.
   servlet error attributes into the same template. Keep them consistent.
 - `application.yaml` is authoritative for token lifetimes and OAuth client settings.
 - Signing key rotation on restart invalidates all previously issued tokens.
-- No tests exist in this module (`rfr-e2e` has only a placeholder `SimpleTest`). Verify changes by running
-  the server, registering a user, and completing the authorization-code flow.
+- No tests exist in this module. Verify changes by running the server, registering a user, and completing
+  the authorization-code flow (or via e2e tests in `rfr-e2e`).
