@@ -43,7 +43,7 @@ Overrides come from `rfr.*` system properties or `RFR_*` environment variables (
 
 ## Agent-specific notes
 
-- Follow `.agents/skills/rfr-page-object/SKILL.md` for every Page Object change: `public final` classes,
+- Follow `.claude/skills/rfr-page-object/SKILL.md` for every Page Object change: `public final` classes,
   composition instead of inheritance, `private final Locator` fields initialized in the constructor, `@Step`
   in Russian, `checkThat...` methods containing only Playwright web-first assertions, no network/DB/file code
   inside Page Objects.
@@ -55,4 +55,3 @@ Overrides come from `rfr.*` system properties or `RFR_*` environment variables (
   environments.
 - Tests run with locale from `PlaywrightOptions` (`@UsePlaywright(PlaywrightOptions.class)` when server
   messages matter); do not weaken assertions or hardcode OS-dependent localized text.
-- Read `.agents/skills/rfr-e2e-bundle/SKILL.md` before aligning API/layout with the reference homework bundle.
